@@ -1,0 +1,27 @@
+name: CustomDiscs
+version: '${version}'
+main: com.customdiscs.CustomDiscsPlugin
+api-version: '26.2'
+description: Drop MP3/OGG files into a folder and get custom music discs with an auto-generated resource pack.
+author: CustomDiscs
+load: POSTWORLD
+
+commands:
+  disc:
+    description: CustomDiscs main command
+    usage: /disc help
+    aliases: [customdiscs]
+
+permissions:
+  customdiscs.use:
+    description: Use normal player commands (get, list, info, top, stats, pack, stop, help)
+    default: true
+  customdiscs.give:
+    description: Give custom discs to other players
+    default: op
+  customdiscs.admin:
+    description: Reload the plugin and manage the resource pack
+    default: op
+    children:
+      customdiscs.use: true
+      customdiscs.give: true

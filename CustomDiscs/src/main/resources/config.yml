@@ -1,0 +1,120 @@
+# ============================================================================
+#  CustomDiscs configuration (Paper 26.2)
+#  Edit this file, then run /disc reload.
+#  Changes to the *-interval-* settings below need a full server restart.
+#
+#  Files in this plugin's folder:
+#    config.yml        EDITABLE  - this file
+#    music/            EDITABLE  - drop .mp3 / .ogg files here
+#    textures/random/  EDITABLE  - PNGs picked at random for discs without a specific texture
+#    textures/specific/EDITABLE  - <disc id>.png, always used for that disc
+#    discs.yml         MANAGED   - disc registry, written by the plugin (do not edit)
+#    statistics.yml    MANAGED   - play counts, written by the plugin (do not edit)
+#    cache/            MANAGED   - converted OGG files
+#    resourcepack/     MANAGED   - generated resource pack ZIP (+ .sha1 file)
+# ============================================================================
+
+music:
+  # Scan music/ and rebuild discs when the server starts.
+  scan-on-startup: true
+  # Re-scan automatically every N seconds and rebuild the pack when files changed.
+  # 0 = off (use /disc reload instead). Needs a restart to change.
+  auto-scan-interval-seconds: 0
+  # File extensions treated as music. Anything FFmpeg can decode works (e.g. wav, flac, m4a);
+  # everything is converted to OGG Vorbis.
+  extensions: [mp3, ogg]
+
+audio:
+  # FFmpeg is REQUIRED to convert MP3 (and to normalise OGG). Install it and either put it on the
+  # PATH or set the full path here, e.g. "/usr/bin/ffmpeg" or "C:\\ffmpeg\\bin\\ffmpeg.exe".
+  ffmpeg-path: "ffmpeg"
+  # Convert to mono. Minecraft only plays MONO sounds positionally (volume fades with distance from
+  # the jukebox). Stereo files play at the same volume everywhere in range. Keep this true.
+  mono: true
+  # Output sample rate in Hz (0 = keep the source rate).
+  sample-rate: 44100
+  # Ogg Vorbis quality 0-10 (higher = bigger/better; 4 is about 128 kbps).
+  quality: 4
+  # Kill FFmpeg if one conversion takes longer than this many seconds.
+  conversion-timeout-seconds: 300
+
+textures:
+  # textures/specific/<disc id>.png is always used for that disc when enabled.
+  use-specific: true
+  # Otherwise a PNG from textures/random/ is picked uniformly at random (repeats allowed) and remembered.
+  use-random: true
+  # Recommended: square PNGs, 16x16 (or 32x32), transparent background, lowercase file names.
+  # Specific texture file name = disc ID + ".png" (ID of "Ocean Drive.mp3" is ocean_drive -> ocean_drive.png).
+
+items:
+  # Vanilla item the custom disc is built on. The vanilla jukebox behaviour of this item is removed
+  # from the custom disc, so it never plays the vanilla song and never affects vanilla discs.
+  base-material: MUSIC_DISC_13
+  # Give each disc an item_model component pointing at the generated resource pack.
+  # Without the pack installed, players would see a missing-model cube; set false to always show the vanilla disc.
+  use-item-model: true
+  # Model used by discs that have no texture. Leave as is unless you know what you are doing.
+  default-model: "minecraft:item/music_disc_13"
+  # Colour of the disc name: a Minecraft colour name (aqua, gold, ...) or #RRGGBB.
+  name-color: "aqua"
+
+commands:
+  # true  = every player may use /disc get <name>   (permission customdiscs.use, default for everyone)
+  # false = /disc get requires customdiscs.give
+  public-get: true
+
+resource-pack:
+  # Generate resourcepack/CustomDiscs-ResourcePack.zip automatically.
+  generate: true
+  file-name: "CustomDiscs-ResourcePack.zip"
+  description: "CustomDiscs music discs"
+  # Pack format for Minecraft 26.2 is 88.0. Only change if Mojang changes it.
+  format-major: 88
+  format-minor: 0
+
+  # Generating the ZIP does NOT host or distribute it. To let players use it you must
+  #   1. upload the ZIP somewhere with a direct HTTPS download link,
+  #   2. tell the server that URL + the SHA-1 shown by /disc pack
+  #      - either in server.properties (resource-pack=..., resource-pack-sha1=...)
+  #      - or with the optional delivery below.
+  # Do not use both at the same time.
+  delivery:
+    # Send the pack from this plugin when players join (and via /disc pack send).
+    enabled: false
+    # Direct download URL of the uploaded ZIP (must end up serving exactly the generated file).
+    url: ""
+    send-on-join: true
+    # When the pack changes (new/removed songs), re-send it to everyone online after /disc reload.
+    resend-on-change: true
+    # Kick players who decline the pack.
+    force: false
+    prompt: "This server uses custom music discs."
+
+jukebox:
+  # Handle custom discs placed into jukeboxes. Vanilla discs are never touched.
+  enabled: true
+  # Volume 4.0 = vanilla jukebox range (about 64 blocks). Lower = quieter and shorter range.
+  volume: 4.0
+  # Playback speed/pitch, clamped to 0.5 - 2.0. 1.0 = normal. Also changes song length.
+  pitch: 1.0
+  # How often (ticks) active jukeboxes are checked for removed discs / finished songs. 20 ticks = 1 s.
+  validation-interval-ticks: 10
+  # Stop (and forget) playback in chunks that unload.
+  stop-on-chunk-unload: true
+  # Inserting a disc may make the server emit the sound of the base material's vanilla disc. If enabled,
+  # that one vanilla sound is stopped for nearby players right away. Disable if you hear no stray sound
+  # and want vanilla jukeboxes with the base disc to be left completely alone.
+  suppress-vanilla-sound: true
+
+statistics:
+  enabled: true
+  # Write statistics.yml at most this often when something changed (also saved on shutdown).
+  save-interval-seconds: 300
+  # Rows shown by /disc top.
+  top-size: 10
+  # Max rows shown by /disc stats.
+  stats-rows: 15
+
+logging:
+  # Extra diagnostic logging (jukebox events, scans).
+  debug: false
